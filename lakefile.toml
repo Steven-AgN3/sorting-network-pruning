@@ -1,0 +1,6 @@
+name = "pruning"
+version = "0.1.0"
+defaultTargets = ["Pruning"]
+
+[[lean_lib]]
+name = "Pruning"

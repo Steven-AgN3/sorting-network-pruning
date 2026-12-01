@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\wt}{\Phi}
+\newcommand{\height}{\operatorname{ht}}
+\title{A counterexample to Van Voorhis's two-value pruning bound}
+\author{Zhiheng Sha\\Northeast Normal University\\
+  \texttt{zhihengsha@nenu.edu.cn}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Van Voorhis asserted that every sorting network on \(n\) inputs admits a
+placement of the two largest values whose paths visit at least
+\(\ceil{\log_2 F(n)}\) distinct comparators, where \(F\) is a minimum over
+binary trees. We give a sorting network on 93 inputs in which every such
+placement visits at most 15 comparators. The tree minimum is
+\(F(93)=32\,832>2^{15}\). The construction starts with a 13-input
+comparison network in which the loser of one comparison can re-enter the
+paths of the maximum. Three ordinary tournament joins bring a saving of
+eight in the initial weighted sum to a saving of 64 at the final width.
+\end{abstract}
+
+\section{The pruning inequality}
+
+Let \(T\) be a sorting network on \(n\) inputs. Put the largest value \(M\)
+on input \(x\) and the second largest \(m\) on input \(y\), with \(x\ne y\).
+Write \(w_T(x,y)\) for the number of different comparators visited by
+at least one of these two values. A comparison between \(M\) and \(m\)
+counts once. The relative order of the other values has no effect on either
+path. With logarithms to base two, set
+\[
+ p(2,T)=\max_{x\ne y}w_T(x,y),\qquad
+ P(2,n)=\min_{T\text{ sorts }n\text{ inputs}}p(2,T).
+\]
+Deleting the gates on the two paths leaves a sorter for the other \(n-2\)
+inputs. Thus the minimum size \(S(n)\) of a sorting network satisfies
+\(S(n)\ge S(n-2)+P(2,n)\) \cite[eq.~(2)]{vv}. Tomar minimizes over networks
+that deliver the two largest values to designated outputs. Placing those
+outputs last and sorting the others separately gives the same minimum for
+full sorters \cite[\S2]{tomar}.
+
+For a rooted full binary tree \(B\), let \(\height B\) be its height in
+edges, with height zero for a leaf. Van Voorhis's tree weight can be
+defined by his recurrence \cite[Theorem~1, p.~125]{vv}
+\begin{align}
+ f(\text{leaf})&=0,\nonumber\\
+ f((L,R))&=2\bigl(f(L)+f(R)+2^{\height L+\height R}\bigr),\qquad
+ F(n)=\min_{B:\,B\text{ has }n\text{ leaves}}f(B).
+ \label{eq:tree}
+\end{align}
+The asserted inequality was
+\begin{equation}
+ P(2,n)\ \ge\ \ceil{\log F(n)} .
+ \label{eq:claim}
+\end{equation}
+It is equation (12) on p.~124 of \cite{vv}. Mericanii exhibited a three-input
+sorter in which the two values meet a second time. The path count and the
+Kraft equality used in the original proof both fail on this example
+\cite[\S3]{mericanii}. Mericanii proved the bound for two classes of
+networks and left the general inequality open. Tomar subsequently proved
+\(P(2,n)=\ceil{\log F(n)}\) for \(3\le n\le32\)
+\cite[Theorem~1.2]{tomar}.
+
+\begin{theorem}\label{thm:main}
+There is a sorting network \(T\) on 93 inputs with \(p(2,T)=15\), and
+\(F(93)=32\,832\). In particular,
+\[
+ P(2,93)\ \le\ 15\ <\ 16=\ceil{\log F(93)} .
+\]
+\end{theorem}
+
+\section{The 13-input prefix}
+
+Wires are numbered from zero. A gate \((i,j)\) puts the smaller value on
+wire \(i\) and the larger on wire \(j\). For a consecutive block of \(2^h\)
+wires, its tournament compares the winners of the two halves after running
+the same construction on each half. The winner stays on the last wire of
+the block. A singleton needs no gates.
+
+Run a tournament on wires \(1,\ldots,4\) and another on \(5,\ldots,12\).
+Append \((6,0),(0,4),(4,12)\). The entire prefix, in time order, is
+\begin{align*}
+ &(1,2),(3,4),(2,4),(5,6),(7,8),(6,8),\\
+ &(9,10),(11,12),(10,12),(8,12),(6,0),(0,4),(4,12).
+\end{align*}
+Wire 6 holds the loser from \((6,8)\) when it meets wire 0.
+That loser can be the global runner-up. Its encounter with the singleton
+gives it a second route to a comparison with the winner.
+The maximum of wires \(5,\ldots,12\) remains on wire 12 until the last
+gate. The other input to that gate is the maximum of the singleton, the
+four-wire block and the value on wire 6. Thus the global maximum finishes
+on wire 12.
+
+For a prefix that delivers \(M\) to a fixed output, call a wire \(b\) a
+\emph{port} if \(m\) can finish there. Write \(u_b\) for the greatest
+number of gates the two values visit together or separately in a run ending
+at that port, \(D\) for the longest path of \(M\) alone, and
+\(\wt=\sum_b 2^{u_b}\). In this notation the 13-input prefix has \(D=4\).
+Its port costs are
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ b   &0&1&2&3&4&5&7&8&9&10&11\\
+ u_b &5&4&5&4&7&4&4&6&4&5&4
+\end{array}
+\]
+To see why port 6 is absent, call the value arriving there from \((6,8)\)
+\(v\). The winner of that comparison exceeds \(v\). If \((6,0)\) puts
+\(v\) on wire 6, the value from wire 0 also exceeds it. If \((6,0)\)
+puts the singleton on wire 6, both \(v\) and its earlier winner exceed
+the singleton.
+In particular,
+\(\wt=6\cdot2^4+3\cdot2^5+2^6+2^7=384\), whereas \(F(13)=392\).
+
+For reproducibility, the following loop computes every entry of the port
+table from the displayed list. Here \(I,J\) indicate whether the current
+gate contains \(M,m\), respectively. They are both evaluated before
+either wire index changes.
+\begin{quote}
+\begin{tabbing}
+\quad\=\quad\=\quad\=\kill
+For each ordered pair of distinct input wires \(x,y\):\\
+\> Set \(X=x,\ Y=y,\ c=0\).\\
+\> For each gate \((i,j)\), in order:\\
+\>\> Set \(I=[X\in\{i,j\}]\), \(J=[Y\in\{i,j\}]\).\\
+\>\> If \(I\) or \(J\), increase \(c\) by one.\\
+\>\> If \(J\), set \(Y=i\) when \(I\) holds and \(Y=j\) otherwise.\\
+\>\> If \(I\), set \(X=j\).\\
+\> Enter \(c\) for port \(Y\), keeping its largest entry.
+\end{tabbing}
+\end{quote}
+For example, \(M\) starting at 5 and \(m\) at 1 visit seven different
+gates, and \(m\) ends at port 4. This gives the largest entry in the table.
+
+\section{Tournament joins and the last comparison tree}
+
+Join a prefix \(A\) to a tournament on \(2^h\) fresh wires by comparing
+their winners. The old winner wire receives the smaller value at this gate.
+For a perfect tournament of height \(h\), the weight for the runner-up
+ports alone is
+\[
+ C_h=h\,2^{2h-1}\quad(h\ge1).
+\]
+Indeed, when the two values first meet at a branch of depth \(d\) from the
+root, their paths visit \(2h-d-1\) gates in total, and the smaller value
+stays on that branch's loser wire. There are \(2^d\) such branches.
+
+\begin{lemma}\label{lem:join}
+If \(A\) has parameters \(D,\wt\), the joined prefix has
+\[
+ D'=1+\max(D,h),\qquad
+ \wt'=2\wt+2C_h+2^{D+h+1}.
+\]
+\end{lemma}
+\begin{proof}
+If both values start in \(A\), then \(m\) stays at its old port and \(M\)
+visits one more gate at the root. The same count applies if both
+start in the tournament. These disjoint groups of ports contribute
+\(2\wt\) and \(2C_h\). If the values start on opposite sides, they first
+meet at the new root, whose loser wire is a new port. The two paths visit
+at most \(D+h+1\) gates, attained by starting the value on the old side
+at an input of depth \(D\). A single largest value follows a winner path
+and then visits the root.
+\end{proof}
+
+Append three blocks, in order, on \(13,\ldots,28\), \(29,\ldots,60\), and
+\(61,\ldots,92\). Their joining gates are \((12,28),(28,60),(60,92)\).
+Lemma~\ref{lem:join} gives the following exact data.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Inputs & New block size & \(D\) & Ports & \(\wt\)\\
+\midrule
+13 & \multicolumn{1}{c}{--} & 4 & 11 & 384\\
+29 & 16 & 5 & 27 & 2\,304\\
+61 & 32 & 6 & 59 & 11\,776\\
+93 & 32 & 7 & 91 & 32\,768\\
+\bottomrule
+\end{tabular}
+\end{center}
+The 93 gates of the prefix put \(M\) on wire 92. To collect \(m\), give
+each port \(b\) depth \(d_b=15-u_b\). All these depths are positive.
+Writing \([a:s:z]\) for the progression \(a,a+s,\ldots,z\), the wire
+labels at each depth are as follows.
+\begin{center}
+\begin{tabular}{rcl}
+\toprule
+Depth & Ports & Wire labels\\
+\midrule
+3&2&\(28,60\)\\
+4&2&\(12,44\)\\
+5&5&\(4,20,36,52,76\)\\
+6&9&\(8,16,24,32,40,48,56,68,84\)\\
+7&19&\(0,2,\ [10:4:58],\ 64,72,80,88\)\\
+8&38&\([1:2:59],\ [62:4:90]\)\\
+9&16&\([61:2:91]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+One can obtain the wire labels without tracing the enlarged networks.
+At a join, add one to every old port cost. A loser at tournament branch
+depth \(d\) has cost \(2h-d\) after the join. The former winner of \(A\)
+has cost \(D+h+1\).
+
+The equality \(\sum_b 2^{-d_b}=2^{-15}\wt=1\) specifies a full binary
+tree. Starting at depth 9 and moving towards zero, sort the current wire
+labels at each depth, pair consecutive labels, and compare each pair so
+that its winner stays on the higher-numbered wire. Insert the winners
+one level closer to the root. Multiplying the Kraft equality by \(2^d\)
+at the greatest remaining depth \(d\) shows that an even number of wires
+remain there. Pairing them preserves the equality, so exactly one wire
+remains at depth zero. Its label is 91, the largest port label. The
+construction takes 90 comparisons. The maximum never enters this
+tree. Starting at port \(b\), the runner-up wins every comparison on its
+path and visits exactly \(d_b\) new gates. The worst total at that port
+is \(u_b+d_b=15\).
+
+It remains to sort wires \(0,\ldots,90\). For \(j=90,89,\ldots,1\),
+compare \((0,j),(1,j),\ldots,(j-1,j)\) in that order. The sweep places
+the largest of the remaining values on wire \(j\) and leaves every higher
+wire untouched. The suffix sorts all remaining values in
+\(90\cdot91/2=4\,095\) comparisons.
+Both largest values are already on higher wires, so neither visits any
+of them. The complete network therefore has \(p(2,T)=15\).
+
+Testing on permutations of the ranks suffices for arbitrary ordered keys.
+To handle ties, refine the order by the input labels, run the network on
+the resulting distinct keys, and forget the labels. Projection commutes
+with minimum and maximum. If the sorting-network convention requires every
+larger output to have the larger wire index, the directed gate \((6,0)\)
+can also be accommodated. Maintain the current wire permutation, put the
+larger output of each translated gate on the higher index, and interchange
+the two subsequent wire names whenever its orientation changes. This adds
+no gates and preserves the two paths. The resulting standard network
+permutes the sorted output by a fixed final permutation. On an already
+sorted input every standard gate acts as the identity, so that permutation
+is the identity.
+
+\section{The minimum over 93-leaf trees}
+
+Let \(H(n)=2^{\ceil{\log n}}\) for \(n\ge1\). Each binary tree with \(n\)
+leaves has \(2^{\height B}\ge H(n)\), since a tree of height \(k\) has at
+most \(2^k\) leaves. A one-dimensional recurrence now gives a short
+certificate for the lower bound. Set \(W(1)=0\) and, in increasing order
+of \(n\), compute
+\begin{equation}
+ W(n)=2\min_{1\le a\le\lfloor n/2\rfloor}
+ \bigl(W(a)+W(n-a)+H(a)H(n-a)\bigr).
+ \label{eq:cert}
+\end{equation}
+For a root split \(a+(n-a)\), apply induction to both subtrees in
+\eqref{eq:tree}, then use the height bound for each child. It follows that
+\(f(B)\ge W(n)\) for every tree of that size, including every unbalanced
+shape. The following pseudocode specifies the entire integer calculation.
+\begin{quote}
+\begin{tabbing}
+\quad\=\quad\=\kill
+\(W[1]\gets0,\ H[1]\gets1\).\\
+For \(n=2,\ldots,93\):\\
+\> \(H[n]\gets H[n-1]\) if \(n\le H[n-1]\), otherwise \(2H[n-1]\).\\
+\> \(W[n]\gets\min_{a=1}^{\lfloor n/2\rfloor}
+      2(W[a]+W[n-a]+H[a]H[n-a])\).
+\end{tabbing}
+\end{quote}
+At \(n=93\) the three least candidates are \(32\,832\) for \(32+61\),
+\(32\,960\) for \(31+62\), and \(33\,184\) for \(30+63\). A tree attaining
+the least value is obtained from a perfect two-leaf tree by the joins
+below. At each line, join the previous tree to a perfect tree of the
+complementary size. Their left-right order has no effect.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Leaves & Split & Height & Tree weight\\
+\midrule
+3  & \(1+2\)   & 2 & 8\\
+5  & \(2+3\)   & 3 & 36\\
+13 & \(5+8\)   & 4 & 392\\
+29 & \(13+16\) & 5 & 2\,320\\
+61 & \(29+32\) & 6 & 11\,808\\
+93 & \(32+61\) & 7 & 32\,832\\
+\bottomrule
+\end{tabular}
+\end{center}
+Equation~\eqref{eq:tree} verifies the entries directly, using
+\(f(B)=C_h\) for a perfect tree of height \(h\).
+Thus \(F(93)=W(93)=32\,832\). The corresponding 13-, 29-, 61-, and
+93-input prefixes have savings of \(8,16,32,64\) against these tree
+weights. At the last join the saving takes the port weight exactly to
+\(2^{15}\), proving Theorem~\ref{thm:main}.
+
+\section*{Computational verification}
+
+An independent comparator simulation of the complete 4\,278-gate network
+checked all \(93\cdot92=8\,556\) ordered pairs of distinct input positions.
+Of these, 176 visit 14 gates and 8\,380 visit 15. In a separate computation,
+minimizing \eqref{eq:tree} at every feasible exact height from 7 through
+92 gives the same minimum at height 7. The Lean 4.36.0 tree certificate
+checks the split inequalities by kernel reduction and applies structural
+induction to all trees. The formal proof starts from comparator runs on
+input ranks. It proves the two-position counting rule, checks each ordered
+input pair by kernel reduction, and proves that the sorting suffix leaves
+the cost unchanged. The declaration \texttt{Pruning.not\_vanVoorhisBound}
+combines this witness with the tree lower bound. The same project proves
+that a sorter on distinct ranks sorts arbitrary linearly ordered keys,
+including ties. The complete
+\href{https://github.com/Steven-AgN3/sorting-network-pruning/tree/9f3bda72b2cd9dac1ea5b2f8a3bd1311ce0f0f68}{Lean
+source and replay program} are fixed at commit \texttt{9f3bda72}.
+
+\paragraph{Use of AI tools.}
+OpenAI Codex assisted with the search for the network, the mathematical
+argument, the verification programs, the Lean proofs, and the preparation
+and editing of the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{vv}
+D.~C. Van Voorhis.
+Toward a lower bound for sorting networks.
+In R.~E. Miller and J.~W. Thatcher, editors, \emph{Complexity of Computer
+Computations}, pp.~119--129. Plenum Press, 1972.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_12}{doi:10.1007/978-1-4684-2001-2\_12}.
+
+\bibitem{mericanii}
+Mericanii.
+\emph{Twenty tabulated lower bounds for sorting networks rest on an invalid
+proof: an audit of Van Voorhis (1972), and a partial repair}.
+Manuscript, August 2026.
+\url{https://mericanii.com/work/s13/paper-correction.pdf}.
+
+\bibitem{tomar}
+T.~S. Tomar.
+\emph{Sorting networks on 13 inputs need 45 comparators}.
+Version 6, November 2026.
+\href{https://doi.org/10.5281/zenodo.24523931}{doi:10.5281/zenodo.24523931}.
+\end{thebibliography}
+\end{document}
